@@ -91,6 +91,7 @@ type ComponentType string
 
 const (
 	ComponentTypeProcessor ComponentType = "processor"
+	ComponentTypeConnector ComponentType = "connector"
 )
 
 // Metadata contains information about the playground executor, such as its ID, name,
@@ -333,7 +334,7 @@ func (e *defaultExecutor[C]) ExecuteMetrics(config, input string) (*Result, erro
 
 	cfgs, err := parseConfig[C](e.consumer.ComponentID(), config, e.consumer.CreateDefaultConfig)
 	if err != nil {
-		return nil, err
+		return NewErrorResult(err.Error(), e.consumer.ObservedLogs().TakeAllString()), nil
 	}
 
 	return newExecutionResult(e, e.metricMarshaler.MarshalMetrics, func() (pmetric.Metrics, error) {
